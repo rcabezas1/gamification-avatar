@@ -19,6 +19,7 @@ pub fn svg(levels: Levels, back: bool) -> str {
     let s: str = ""
     s.push("<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 0 480 500' width='100%'>")
     background(mut s)
+    shelves(mut s)
     plant(mut s, clamp_level(levels.spiritual))
     books(mut s, clamp_level(levels.intel))
     guitar(mut s, clamp_level(levels.core))

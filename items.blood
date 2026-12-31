@@ -56,17 +56,18 @@ pub fn books(mut s: str, level: u32) {
     let colors: Vec<str> = ["#8e3b3b", "#2f5d62", "#b7842c", "#4d4a7a", "#3f6b3f"]
     let count: u32 = level * 2 - 1
     for i in 0..count {
-        let x: u32 = 40 + (i % 2) * 5
-        let y: u32 = 450 - i * 14
+        let xs: str = if i % 2 == 0 { "-24" } else { "-19" }
+        let dx: str = if i % 2 == 0 { "-19" } else { "-14" }
+        let y: u32 = 139 - i * 14
         let c: str = colors[(i % 5).to_u64()].clone()
-        s.push("<rect x='$x' y='$y' width='56' height='13' rx='3' fill='$c'/>")
-        s.push("<rect x='${x + 5}' y='${y + 4}' width='51' height='5' fill='#f3e6c8'/>")
+        s.push("<rect x='$xs' y='$y' width='56' height='13' rx='3' fill='$c'/>")
+        s.push("<rect x='$dx' y='${y + 4}' width='51' height='5' fill='#f3e6c8'/>")
     }
 }
 
 /// Planta (Spiritual). De brote a árbol en flor.
 pub fn plant(mut s: str, level: u32) {
-    s.push("<g transform='translate(0 444) scale(0.62)'>")
+    s.push("<g transform='translate(372 133) scale(0.56)'>")
     if level == 1 {
         s.push("<path d='M0-5V-32' stroke='#4f7a3a' stroke-width='5'/><path d='M0-30Q10-48 30-42Q22-24 0-30ZM0-30Q-10-48-30-42Q-22-24 0-30Z' fill='#7bb356'/>")
     } else if level == 2 {
