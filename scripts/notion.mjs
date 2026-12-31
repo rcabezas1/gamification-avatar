@@ -1,10 +1,12 @@
 // Lee las tareas terminadas de Notion y escribe web/datos.json. Los registros de Actions son
 // públicos: aquí nunca se imprimen títulos ni contenido.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { calcular, AREAS } from './cumplimiento.mjs';
+import { proximos } from './escenarios.mjs';
 
 const TAREAS = '23834cee-b462-813a-a96d-000bf2ec61dd';
 const REGLAS = '44334cee-b462-81ea-8103-000bb91d3623';
+const ESCENARIOS = '44734cee-b462-8190-b94d-000b5c4dfc37';
 const DESDE = '2026-12-28';
 const { NOTION_TOKEN } = process.env;
 
@@ -92,5 +94,26 @@ const tareas = (await filas(TAREAS, {
 
 const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
 const semanas = calcular(tareas, actividades, DESDE, hoy);
-writeFileSync('web/datos.json', JSON.stringify({ ejemplo: false, actualizado: hoy, metas: [...new Set(actividades.map((a) => a.area))], semanas }, null, 2));
+// Si la integración aún no ve la base de escenarios, se conservan los del repositorio.
+let escenarios;
+const r = await fetch(`https://api.notion.com/v1/data_sources/${ESCENARIOS}/query`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${NOTION_TOKEN}`, 'Notion-Version': '2025-09-03', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ filter: { property: 'Activo', checkbox: { equals: true } }, page_size: 100 }),
+});
+if (r.ok) {
+  const lista = (await r.json()).results.flatMap(({ properties: p }) => {
+    const fecha = p.Fecha.date;
+    if (!fecha) return [];
+    const desde = fecha.start.slice(0, 10);
+    return [{ tipo: p.Escenario.select?.name, desde, hasta: fecha.end?.slice(0, 10) ?? desde, anual: p['Repetir cada año'].checkbox }];
+  });
+  escenarios = proximos(lista, hoy);
+  console.log('Escenarios leídos de Notion.');
+} else {
+  console.log(`::warning::Escenarios: Notion respondió ${r.status}. Comparte la base "Escenarios del avatar" con la integración.`);
+  escenarios = JSON.parse(readFileSync('web/datos.json')).escenarios ?? [];
+}
+
+writeFileSync('web/datos.json', JSON.stringify({ ejemplo: false, escenarios, actualizado: hoy, metas: [...new Set(actividades.map((a) => a.area))], semanas }, null, 2));
 console.log(`datos.json generado con ${semanas.length} semana(s).`);

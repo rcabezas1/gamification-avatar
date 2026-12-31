@@ -31,7 +31,7 @@ jobs:
       - name: Compilar a WebAssembly
         run: blood build avatar.main -o web/avatar.wasm --emit cdylib --target wasm32-unknown-unknown
       - name: Probar el cálculo
-        run: node --test scripts/cumplimiento.test.mjs
+        run: node --test scripts/cumplimiento.test.mjs scripts/escenarios.test.mjs
       - name: Leer Notion
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}

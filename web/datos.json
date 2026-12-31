@@ -1,5 +1,6 @@
 {
   "ejemplo": false,
+  "escenarios": [{ "fecha": "2026-12-31", "escena": 1 }],
   "actualizado": "2026-12-31",
   "metas": [
     "physical",

@@ -38,12 +38,15 @@ async function iniciar() {
 
   // Un bit por área con meta, en el orden de AREAS.
   const metas = AREAS.reduce((m, [id], i) => m | (datos.metas.includes(id) ? 1 << i : 0), 0);
+  // El escenario especial solo se ve en su fecha (hora de Madrid).
+  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  const escena = datos.escenarios?.find((e) => e.fecha === hoy)?.escena ?? 0;
   let indice = historial.length - 1;
   let espalda = false;
 
   function pintar() {
     const n = historial[indice];
-    const largo = wasm.gav_render(n.physical, n.intel, n.spiritual, n.psyche, n.core, metas, espalda ? 1 : 0, salida, TAM);
+    const largo = wasm.gav_render(n.physical, n.intel, n.spiritual, n.psyche, n.core, metas, escena, espalda ? 1 : 0, salida, TAM);
     if (!largo) throw new Error('el dibujo no cabe');
     $('escena').innerHTML = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, salida, largo));
     $('escena').setAttribute('aria-label', `Avatar ${espalda ? 'de espaldas' : 'de frente'}`);

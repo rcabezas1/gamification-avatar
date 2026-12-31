@@ -26,6 +26,8 @@ Cada día, Actions lee las reglas activas (meta, periodo y área vía Quest → 
 
 Necesita el secreto `NOTION_TOKEN` en *Settings → Secrets and variables → Actions*: una integración de solo lectura con acceso a Reglas de automatización, Quest Tasks Beta, Project Quests Beta y All Stats Beta.
 
+Los escenarios especiales (fin de año, navidad, cumpleaños) se configuran en la base **Escenarios del avatar**, que también hay que compartir con la integración.
+
 Sin `NOTION_TOKEN` se publican los datos de ejemplo de `web/datos.json`.
 
 ## Publicación
