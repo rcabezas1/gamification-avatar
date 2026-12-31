@@ -1,0 +1,82 @@
+namespace avatar
+
+/// Hacha (Physical). Crece con el nivel.
+pub fn axe(mut s: str, level: u32) {
+    let k: str = match level {
+        1 => "0.67",
+        2 => "0.79",
+        3 => "0.91",
+        4 => "1.03",
+        _ => "1.15",
+    }
+    let blade: str = if level >= 5 { "#cfd3d8" } else { "#8b8f96" }
+    let socket: str = if level >= 4 { "#f2b134" } else { "#4a4d52" }
+    s.push("<path d='M78 208L124 384' stroke='#7a5436' stroke-width='11' stroke-linecap='round'/>")
+    s.push("<g transform='translate(82 224) rotate(-15) scale($k)'><path d='M-6-14Q-28-18-40-40Q-62 0-40 40Q-28 18-6 14ZM6-14Q28-18 40-40Q62 0 40 40Q28 18 6 14Z' fill='$blade'/><rect x='-9' y='-20' width='18' height='40' rx='5' fill='$socket'/></g>")
+    s.push("<circle cx='103' cy='306' r='14' fill='#f0b995'/>")
+}
+
+/// Escudo (Psyche). De madera a legendario.
+pub fn shield(mut s: str, level: u32, back: bool) {
+    let k: str = match level {
+        1 => "0.67",
+        2 => "0.79",
+        3 => "0.91",
+        4 => "1.03",
+        _ => "1.15",
+    }
+    s.push("<g transform='translate(272 318) scale($k)'>")
+    if level < 3 {
+        s.push("<circle r='48' fill='#9a6a41'/><path d='M-16-45V45M16-45V45' stroke='#6f4a2c' stroke-width='3'/>")
+        if level == 2 {
+            s.push("<circle r='46' fill='none' stroke='#6f737a' stroke-width='7'/>")
+        }
+    } else {
+        let rim: str = if level >= 5 { "#f2b134" } else { "#cfd3d8" }
+        let face: str = if level >= 5 { "#8e3b3b" } else { "#2f4858" }
+        s.push("<path d='M-52-52Q0-72 52-52Q54 30 0 68Q-54 30-52-52Z' fill='$face' stroke='$rim' stroke-width='9'/>")
+        if !back {
+            s.push("<path d='M0-34l10 23 25 2-19 16 6 25-22-14-22 14 6-25-19-16 25-2z' fill='$rim'/>")
+            if level >= 4 {
+                s.push("<g fill='#fff'><circle cx='-40' cy='-44' r='4'/><circle cx='40' cy='-44' r='4'/><circle cy='54' r='4'/></g>")
+            }
+        }
+    }
+    if back {
+        s.push("<path d='M-30-12H30M-26 18H26' stroke='#33302e' stroke-width='10'/>")
+    }
+    s.push("</g>")
+    if back {
+        s.push("<circle cx='268' cy='318' r='14' fill='#f0b995'/>")
+    }
+}
+
+/// Libros (Intel). Dos libros más por nivel.
+pub fn books(mut s: str, level: u32) {
+    let colors: Vec<str> = ["#8e3b3b", "#2f5d62", "#b7842c", "#4d4a7a", "#3f6b3f"]
+    let count: u32 = level * 2 - 1
+    for i in 0..count {
+        let x: u32 = 40 + (i % 2) * 5
+        let y: u32 = 450 - i * 14
+        let c: str = colors[(i % 5).to_u64()].clone()
+        s.push("<rect x='$x' y='$y' width='56' height='13' rx='3' fill='$c'/>")
+        s.push("<rect x='${x + 5}' y='${y + 4}' width='51' height='5' fill='#f3e6c8'/>")
+    }
+}
+
+/// Planta (Spiritual). De brote a árbol en flor.
+pub fn plant(mut s: str, level: u32) {
+    s.push("<g transform='translate(0 444) scale(0.62)'>")
+    if level == 1 {
+        s.push("<path d='M0-5V-32' stroke='#4f7a3a' stroke-width='5'/><path d='M0-30Q10-48 30-42Q22-24 0-30ZM0-30Q-10-48-30-42Q-22-24 0-30Z' fill='#7bb356'/>")
+    } else if level == 2 {
+        s.push("<path d='M0-5V-62' stroke='#4f7a3a' stroke-width='6'/><path d='M0-24Q10-42 32-36Q22-18 0-24ZM0-36Q-10-54-32-48Q-22-30 0-36ZM0-52Q10-70 30-64Q22-46 0-52ZM0-62Q-8-78-24-72Q-18-56 0-62Z' fill='#6aa84f'/>")
+    } else if level == 3 {
+        s.push("<path d='M0-5V-50' stroke='#4f7a3a' stroke-width='7'/><g fill='#4f8f45'><circle cx='-20' cy='-42' r='22'/><circle cx='20' cy='-42' r='22'/><circle cy='-68' r='28'/></g><g fill='#6aa84f'><circle cx='-10' cy='-60' r='13'/><circle cx='16' cy='-72' r='10'/></g>")
+    } else if level == 4 {
+        s.push("<path d='M0-5V-90M0-55L-24-78M0-65L24-92' stroke='#7a5436' stroke-width='9' stroke-linecap='round' fill='none'/><g fill='#3f7f3c'><circle cx='-30' cy='-88' r='28'/><circle cx='30' cy='-100' r='30'/><circle cy='-122' r='36'/></g><g fill='#5c9c48'><circle cx='-12' cy='-118' r='18'/><circle cx='24' cy='-108' r='14'/></g>")
+    } else {
+        s.push("<path d='M0-5V-100M0-60L-32-90M0-75L32-108' stroke='#7a5436' stroke-width='12' stroke-linecap='round' fill='none'/><g fill='#2f7a45'><circle cx='-38' cy='-106' r='34'/><circle cx='38' cy='-118' r='36'/><circle cy='-146' r='46'/><circle cy='-108' r='34'/></g><g fill='#f4a7b9'><circle cx='-48' cy='-118' r='7'/><circle cx='-10' cy='-172' r='7'/><circle cx='24' cy='-156' r='7'/><circle cx='52' cy='-122' r='7'/><circle cx='6' cy='-128' r='7'/><circle cx='-26' cy='-100' r='7'/></g><g fill='#f2c94c'><circle cx='-64' cy='-170' r='5'/><circle cx='62' cy='-180' r='5'/><circle cx='30' cy='-208' r='5'/></g>")
+    }
+    s.push("<path d='M-30-6H30L22 34H-22Z' fill='#b5654a'/><rect x='-34' y='-12' width='68' height='11' rx='3' fill='#d98d6c'/></g>")
+}

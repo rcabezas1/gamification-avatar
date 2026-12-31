@@ -1,0 +1,9 @@
+{
+  "ejemplo": true,
+  "semanas": [
+    { "nombre": "Semana 1", "cumplimiento": { "physical": 90, "intel": 60, "spiritual": 85, "psyche": 55, "core": 90 } },
+    { "nombre": "Semana 2", "cumplimiento": { "physical": 100, "intel": 85, "spiritual": 40, "psyche": 80, "core": 70 } },
+    { "nombre": "Semana 3", "cumplimiento": { "physical": 80, "intel": 90, "spiritual": 85, "psyche": 30, "core": 100 } },
+    { "nombre": "Semana 4", "cumplimiento": { "physical": 100, "intel": 40, "spiritual": 90, "psyche": 85, "core": 85 } }
+  ]
+}

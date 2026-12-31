@@ -1,0 +1,27 @@
+namespace avatar
+
+/// Regla semanal: 80 % o más sube un nivel, menos de 50 % baja, el resto se mantiene.
+pub fn next_level(level: u32, pct: u32) -> u32 {
+    if pct >= 80 && level < 5 {
+        level + 1
+    } else if pct < 50 && level > 1 {
+        level - 1
+    } else {
+        level
+    }
+}
+
+test "sube con 80 o mas, sin pasar de 5" {
+    assert next_level(3, 80) == 4
+    assert next_level(5, 100) == 5
+}
+
+test "se mantiene entre 50 y 79" {
+    assert next_level(3, 50) == 3
+    assert next_level(3, 79) == 3
+}
+
+test "baja con menos de 50, sin bajar de 1" {
+    assert next_level(3, 49) == 2
+    assert next_level(1, 0) == 1
+}

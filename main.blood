@@ -1,0 +1,70 @@
+namespace avatar
+
+/// Niveles de 1 a 5 de cada área.
+@derive(Eq, Show, Copy)
+pub struct Levels {
+    pub physical: u32
+    pub intel: u32
+    pub spiritual: u32
+    pub psyche: u32
+    pub core: u32
+}
+
+pub fn clamp_level(level: u32) -> u32 {
+    if level < 1 { 1 } else if level > 5 { 5 } else { level }
+}
+
+/// El avatar completo como SVG.
+pub fn svg(levels: Levels, back: bool) -> str {
+    let s: str = ""
+    s.push("<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 0 480 500' width='100%'>")
+    background(mut s)
+    plant(mut s, clamp_level(levels.spiritual))
+    books(mut s, clamp_level(levels.intel))
+    guitar(mut s, clamp_level(levels.core))
+    legs_and_torso(mut s)
+    arms(mut s, back)
+    head(mut s, back)
+    s.push(if back { "<g transform='translate(380 0) scale(-1 1)'>" } else { "<g>" })
+    axe(mut s, clamp_level(levels.physical))
+    shield(mut s, clamp_level(levels.psyche), back)
+    s.push("</g></svg>")
+    s
+}
+
+/// Escribe el SVG en `out` y devuelve los bytes escritos (0 si no cabe).
+@export("gav_render")
+pub fn gav_render(physical: u32, intel: u32, spiritual: u32, psyche: u32, core: u32, back: u32, mut out: [u8]) -> u32 {
+    let levels = Levels { physical: physical, intel: intel, spiritual: spiritual, psyche: psyche, core: core }
+    let text: str = svg(levels, back != 0)
+    if text.len() > out.len() {
+        return 0
+    }
+    for i in 0..text.len() {
+        out[i] = text.byte(i)
+    }
+    text.len().to_u32()
+}
+
+@export("gav_next_level")
+pub fn gav_next_level(level: u32, pct: u32) -> u32 {
+    next_level(level, pct)
+}
+
+/// Raíz del módulo WebAssembly: mantiene vivas las exportaciones.
+pub fn main() {
+    let buf: Vec<u8> = Vec.filled<u8>(65536, 0)
+    let _ = gav_render(3, 3, 3, 3, 3, 0, mut buf.items.slice_mut(0, 65536))
+    let _ = gav_next_level(1, 100)
+}
+
+test "cada nivel y vista produce un svg cerrado" {
+    for level in 1u32..=5 {
+        let l = Levels { physical: level, intel: level, spiritual: level, psyche: level, core: level }
+        let front: str = svg(l, false)
+        let back: str = svg(l, true)
+        assert front.ends_with("</g></svg>")
+        assert back.ends_with("</g></svg>")
+        assert front != back
+    }
+}
