@@ -56,9 +56,12 @@ async function iniciar() {
     }
   }
 
-  for (const [id, area, objeto] of AREAS) {
+  for (const [i, [id, area, objeto]] of AREAS.entries()) {
     const li = document.createElement('li');
-    li.innerHTML = `<span>${area} · ${objeto}<small id="d-${id}"></small></span>`;
+    const n = wasm.gav_icon(i, salida, TAM);
+    const icono = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, salida, n));
+    li.innerHTML = `${icono}<span>${area} · ${objeto}<small id="d-${id}"></small></span>`;
+    if (!datos.metas.includes(id)) li.classList.add('sin-meta');
     $('areas').append(li);
   }
 
@@ -75,5 +78,22 @@ async function iniciar() {
 
   pintar();
 }
+
+// Tema: el del sistema por defecto, o el que se elija con el botón.
+const TEMAS = { auto: 'Automático', claro: 'Claro', oscuro: 'Oscuro' };
+function ponerTema(tema) {
+  if (tema === 'auto') delete document.documentElement.dataset.tema;
+  else document.documentElement.dataset.tema = tema;
+  $('tema').textContent = `Tema: ${TEMAS[tema]}`;
+  $('tema').onclick = () => {
+    const nombres = Object.keys(TEMAS);
+    const siguiente = nombres[(nombres.indexOf(tema) + 1) % nombres.length];
+    try { localStorage.setItem('tema', siguiente); } catch {}
+    ponerTema(siguiente);
+  };
+}
+let guardado = 'auto';
+try { guardado = localStorage.getItem('tema') ?? 'auto'; } catch {}
+ponerTema(guardado in TEMAS ? guardado : 'auto');
 
 iniciar().catch((error) => { $('resumen').textContent = `No se pudo cargar el avatar: ${error.message}`; });

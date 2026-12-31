@@ -1,5 +1,5 @@
 Package {
-    name: "gamification-avatar"
+    name: "avatar"
     version: "0.1.0"
     entry: "avatar.main"
     caps: []

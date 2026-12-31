@@ -1,4 +1,4 @@
-# gamification-avatar
+# avatar
 
 Avatar que crece o se encoge según el cumplimiento semanal de cinco áreas. Escrito en [Blood](https://github.com/anomalyco/blood) 0.0.28 y compilado a WebAssembly.
 

@@ -89,10 +89,24 @@ pub fn gav_live_level(level: u32, pct: u32) -> u32 {
     live_level(level, pct)
 }
 
+/// Escribe en `out` el icono del área y devuelve los bytes escritos (0 si no cabe).
+@export("gav_icon")
+pub fn gav_icon(area: u32, mut out: [u8]) -> u32 {
+    let text: str = icon(area)
+    if text.len() > out.len() {
+        return 0
+    }
+    for i in 0..text.len() {
+        out[i] = text.byte(i)
+    }
+    text.len().to_u32()
+}
+
 /// Raíz del módulo WebAssembly: mantiene vivas las exportaciones.
 pub fn main() {
     let buf: Vec<u8> = Vec.filled<u8>(65536, 0)
     let _ = gav_render(3, 3, 3, 3, 3, 31, 0, mut buf.items.slice_mut(0, 65536))
+    let _ = gav_icon(0, mut buf.items.slice_mut(0, 65536))
     let _ = gav_next_level(1, 100)
     let _ = gav_live_level(1, 100)
 }
