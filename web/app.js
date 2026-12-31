@@ -12,8 +12,8 @@ const $ = (id) => document.getElementById(id);
 
 async function iniciar() {
   const [modulo, datos] = await Promise.all([
-    fetch('avatar.wasm').then((r) => r.arrayBuffer()).then((b) => WebAssembly.instantiate(b, {})),
-    fetch('datos.json').then((r) => r.json()),
+    fetch('avatar.wasm', { cache: 'no-cache' }).then((r) => r.arrayBuffer()).then((b) => WebAssembly.instantiate(b, {})),
+    fetch('datos.json', { cache: 'no-cache' }).then((r) => r.json()),
   ]);
   const wasm = modulo.instance.exports;
   wasm.__wasm_call_ctors?.();
