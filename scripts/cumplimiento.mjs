@@ -48,10 +48,6 @@ export function calcular(tareas, actividades, desde, hoy) {
       porArea[actividad.area].push(Math.min(100, pct));
     }
     const cumplimiento = Object.fromEntries(AREAS.map((a) => [a, media(porArea[a])]));
-    // Psyche es la constancia general: la media de las demás áreas.
-    if (!porArea.psyche.length) {
-      cumplimiento.psyche = media(AREAS.filter((a) => a !== 'psyche').map((a) => cumplimiento[a]).filter((v) => v !== null));
-    }
     semanas.push({ nombre: `Semana del ${lunes.slice(8)}/${lunes.slice(5, 7)}`, en_curso: enCurso, cumplimiento });
   }
   return semanas;

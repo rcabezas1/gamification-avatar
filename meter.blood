@@ -11,8 +11,8 @@ pub fn level_color(level: u32) -> str {
     }
 }
 
-/// Barra de cinco segmentos centrada en (x, y).
-pub fn meter(mut s: str, x: str, y: str, level: u32) {
+/// Barra de cinco segmentos centrada en (x, y); apagada si no hay meta.
+pub fn meter(mut s: str, x: str, y: str, level: u32, goal: bool) {
     let color: str = level_color(level)
     s.push("<g transform='translate($x $y)'><rect x='-32' y='-8' width='64' height='16' rx='6' fill='#2b2420' stroke='#fff' stroke-width='1.5'/>")
     for i in 0u32..5 {
@@ -23,7 +23,7 @@ pub fn meter(mut s: str, x: str, y: str, level: u32) {
             3 => "6.2",
             _ => "17.6",
         }
-        if i < level {
+        if goal && i < level {
             s.push("<rect x='$left' y='-4' width='10' height='8' rx='2' fill='$color'/>")
         } else {
             s.push("<rect x='$left' y='-4' width='10' height='8' rx='2' fill='#6b625c'/>")

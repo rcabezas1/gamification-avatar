@@ -14,36 +14,62 @@ pub fn clamp_level(level: u32) -> u32 {
     if level < 1 { 1 } else if level > 5 { 5 } else { level }
 }
 
+/// Qué áreas tienen una meta en Notion: un bit por área.
+pub fn has_goal(goals: u32, bit: u32) -> bool {
+    (goals / bit) % 2 == 1
+}
+
+/// Abre el grupo de un objeto: en gris si su área no tiene meta.
+fn open_item(mut s: str, goal: bool) {
+    s.push(if goal { "<g>" } else { "<g filter='url(#gris)' opacity='0.55'>" })
+}
+
 /// El avatar completo como SVG.
-pub fn svg(levels: Levels, back: bool) -> str {
+pub fn svg(levels: Levels, goals: u32, back: bool) -> str {
+    let physical: bool = has_goal(goals, 1)
+    let intel: bool = has_goal(goals, 2)
+    let spiritual: bool = has_goal(goals, 4)
+    let psyche: bool = has_goal(goals, 8)
+    let core: bool = has_goal(goals, 16)
     let s: str = ""
     s.push("<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 0 480 500' width='100%'>")
+    s.push("<defs><filter id='gris'><feColorMatrix type='saturate' values='0'/></filter></defs>")
     background(mut s)
     shelves(mut s)
+    open_item(mut s, spiritual)
     plant(mut s, clamp_level(levels.spiritual))
+    s.push("</g>")
+    open_item(mut s, intel)
     books(mut s, clamp_level(levels.intel))
+    s.push("</g>")
+    open_item(mut s, core)
     guitar(mut s, clamp_level(levels.core))
+    s.push("</g>")
     legs_and_torso(mut s)
     arms(mut s, back)
     head(mut s, back)
     s.push(if back { "<g transform='translate(380 0) scale(-1 1)'>" } else { "<g>" })
+    open_item(mut s, physical)
     axe(mut s, clamp_level(levels.physical))
+    s.push("</g>")
+    open_item(mut s, psyche)
     shield(mut s, clamp_level(levels.psyche), back)
     s.push("</g>")
-    meter(mut s, "10", "178", clamp_level(levels.intel))
-    meter(mut s, "372", "178", clamp_level(levels.spiritual))
-    meter(mut s, if back { "290" } else { "90" }, "483", clamp_level(levels.physical))
-    meter(mut s, if back { "108" } else { "272" }, "483", clamp_level(levels.psyche))
-    meter(mut s, "384", "483", clamp_level(levels.core))
+    s.push("</g>")
+    meter(mut s, "10", "178", clamp_level(levels.intel), intel)
+    meter(mut s, "372", "178", clamp_level(levels.spiritual), spiritual)
+    meter(mut s, if back { "290" } else { "90" }, "483", clamp_level(levels.physical), physical)
+    meter(mut s, if back { "108" } else { "272" }, "483", clamp_level(levels.psyche), psyche)
+    meter(mut s, "384", "483", clamp_level(levels.core), core)
     s.push("</svg>")
     s
 }
 
 /// Escribe el SVG en `out` y devuelve los bytes escritos (0 si no cabe).
 @export("gav_render")
-pub fn gav_render(physical: u32, intel: u32, spiritual: u32, psyche: u32, core: u32, back: u32, mut out: [u8]) -> u32 {
+pub fn gav_render(physical: u32, intel: u32, spiritual: u32, psyche: u32, core: u32, goals: u32, back: u32, mut out: [u8]) -> u32 {
     let levels = Levels { physical: physical, intel: intel, spiritual: spiritual, psyche: psyche, core: core }
-    let text: str = svg(levels, back != 0)
+    let text: str = svg(levels, goals, back != 0)
     if text.len() > out.len() {
         return 0
     }
@@ -66,7 +92,7 @@ pub fn gav_live_level(level: u32, pct: u32) -> u32 {
 /// Raíz del módulo WebAssembly: mantiene vivas las exportaciones.
 pub fn main() {
     let buf: Vec<u8> = Vec.filled<u8>(65536, 0)
-    let _ = gav_render(3, 3, 3, 3, 3, 0, mut buf.items.slice_mut(0, 65536))
+    let _ = gav_render(3, 3, 3, 3, 3, 31, 0, mut buf.items.slice_mut(0, 65536))
     let _ = gav_next_level(1, 100)
     let _ = gav_live_level(1, 100)
 }
@@ -74,10 +100,20 @@ pub fn main() {
 test "cada nivel y vista produce un svg cerrado" {
     for level in 1u32..=5 {
         let l = Levels { physical: level, intel: level, spiritual: level, psyche: level, core: level }
-        let front: str = svg(l, false)
-        let back: str = svg(l, true)
+        let front: str = svg(l, 31, false)
+        let back: str = svg(l, 31, true)
         assert front.ends_with("</svg>")
         assert back.ends_with("</svg>")
         assert front != back
     }
+}
+
+test "sin meta el objeto sale en gris" {
+    assert has_goal(17, 16)
+    assert !has_goal(17, 2)
+    let l = Levels { physical: 2, intel: 2, spiritual: 2, psyche: 2, core: 2 }
+    let all: str = svg(l, 31, false)
+    let none: str = svg(l, 0, false)
+    assert !all.contains("url(#gris)")
+    assert none.contains("url(#gris)")
 }

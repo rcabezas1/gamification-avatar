@@ -92,5 +92,5 @@ const tareas = (await filas(TAREAS, {
 
 const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
 const semanas = calcular(tareas, actividades, DESDE, hoy);
-writeFileSync('web/datos.json', JSON.stringify({ ejemplo: false, actualizado: hoy, semanas }, null, 2));
+writeFileSync('web/datos.json', JSON.stringify({ ejemplo: false, actualizado: hoy, metas: [...new Set(actividades.map((a) => a.area))], semanas }, null, 2));
 console.log(`datos.json generado con ${semanas.length} semana(s).`);

@@ -13,7 +13,7 @@ tareas.push({ titulo: 'Visita 27/12/2026', dia: '2026-12-27' });
 test('semana en curso: porcentaje, mensual cumplida y área sin registros', () => {
   const [s] = calcular(tareas, actividades, '2026-12-28', '2026-12-31');
   assert.equal(s.en_curso, true);
-  assert.deepEqual(s.cumplimiento, { physical: 80, intel: null, spiritual: null, psyche: 90, core: 100 });
+  assert.deepEqual(s.cumplimiento, { physical: 80, intel: null, spiritual: null, psyche: null, core: 100 });
 });
 
 test('al cambiar de mes, la mensual pendiente no penaliza a mitad de mes', () => {
