@@ -1,10 +1,10 @@
 // El dibujo y las reglas están en Blood (avatar.wasm); aquí solo se conecta con la página.
 const AREAS = [
-  ['physical', 'Physical', 'Hacha'],
-  ['intel', 'Intel', 'Libros'],
-  ['spiritual', 'Spiritual', 'Planta'],
-  ['psyche', 'Psyche', 'Escudo'],
-  ['core', 'Core', 'Guitarra'],
+  ['physical', 'Physical'],
+  ['intel', 'Intel'],
+  ['spiritual', 'Spiritual'],
+  ['psyche', 'Psyche'],
+  ['core', 'Core'],
 ];
 const NIVEL_INICIAL = 2;
 const TAM = 65536;
@@ -56,11 +56,11 @@ async function iniciar() {
     }
   }
 
-  for (const [i, [id, area, objeto]] of AREAS.entries()) {
+  for (const [i, [id, area]] of AREAS.entries()) {
     const li = document.createElement('li');
     const n = wasm.gav_icon(i, salida, TAM);
     const icono = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, salida, n));
-    li.innerHTML = `${icono}<span>${area} · ${objeto}<small id="d-${id}"></small></span>`;
+    li.innerHTML = `${icono}<span>${area}<small id="d-${id}"></small></span>`;
     if (!datos.metas.includes(id)) li.classList.add('sin-meta');
     $('areas').append(li);
   }
