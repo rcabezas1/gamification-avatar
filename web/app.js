@@ -32,9 +32,11 @@ async function iniciar() {
     return actual;
   });
 
-  $('origen').textContent = datos.ejemplo
-    ? 'Datos de ejemplo, aún sin conectar con Notion.'
-    : `Datos de Notion, actualizados el ${datos.actualizado}.`;
+  // AAAA-MM-DD → "31 dic 2026"
+  $('origen').textContent = new Date(`${datos.actualizado}T12:00:00Z`)
+    .toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  $('origen').hidden = !datos.actualizado;
+  $('origen').setAttribute('aria-label', `Actualizado el ${$('origen').textContent}`);
 
   // Un bit por área con meta, en el orden de AREAS.
   const metas = AREAS.reduce((m, [id], i) => m | (datos.metas.includes(id) ? 1 << i : 0), 0);

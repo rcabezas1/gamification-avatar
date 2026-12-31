@@ -19,3 +19,5 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #tema { padding: 0 12px; }
 li svg { flex: none; }
 li.sin-meta svg { filter: grayscale(1); opacity: .55; }
+.pildora { display: inline-block; font-size: 13px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 999px; padding: 2px 12px; margin: 8px 0; }
+.pildora[hidden] { display: none; }
