@@ -29,7 +29,13 @@ pub fn svg(levels: Levels, back: bool) -> str {
     s.push(if back { "<g transform='translate(380 0) scale(-1 1)'>" } else { "<g>" })
     axe(mut s, clamp_level(levels.physical))
     shield(mut s, clamp_level(levels.psyche), back)
-    s.push("</g></svg>")
+    s.push("</g>")
+    meter(mut s, "10", "178", clamp_level(levels.intel))
+    meter(mut s, "372", "178", clamp_level(levels.spiritual))
+    meter(mut s, if back { "290" } else { "90" }, "483", clamp_level(levels.physical))
+    meter(mut s, if back { "108" } else { "272" }, "483", clamp_level(levels.psyche))
+    meter(mut s, "384", "483", clamp_level(levels.core))
+    s.push("</svg>")
     s
 }
 
@@ -64,8 +70,8 @@ test "cada nivel y vista produce un svg cerrado" {
         let l = Levels { physical: level, intel: level, spiritual: level, psyche: level, core: level }
         let front: str = svg(l, false)
         let back: str = svg(l, true)
-        assert front.ends_with("</g></svg>")
-        assert back.ends_with("</g></svg>")
+        assert front.ends_with("</svg>")
+        assert back.ends_with("</svg>")
         assert front != back
     }
 }
