@@ -37,6 +37,8 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: |
           if [ -n "$NOTION_TOKEN" ]; then node scripts/notion.mjs; else echo "Sin NOTION_TOKEN: se publican los datos de ejemplo."; fi
+      - name: Versionar estilos y código para evitar cachés antiguas
+        run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/estilo\.css\"/estilo.css?v=${GITHUB_SHA::7}\"/" web/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
