@@ -25,3 +25,13 @@ test "baja con menos de 50, sin bajar de 1" {
     assert next_level(3, 49) == 2
     assert next_level(1, 0) == 1
 }
+
+/// La semana en curso puede subir el nivel, pero nunca bajarlo todavía.
+pub fn live_level(level: u32, pct: u32) -> u32 {
+    if pct >= 80 { next_level(level, pct) } else { level }
+}
+
+test "la semana en curso no baja el nivel" {
+    assert live_level(3, 10) == 3
+    assert live_level(3, 90) == 4
+}

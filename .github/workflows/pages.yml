@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
 permissions:
   contents: read
   pages: write
@@ -28,6 +30,14 @@ jobs:
         run: blood test
       - name: Compilar a WebAssembly
         run: blood build avatar.main -o web/avatar.wasm --emit cdylib --target wasm32-unknown-unknown
+      - name: Probar el cálculo
+        run: node --test scripts/cumplimiento.test.mjs
+      - name: Leer Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          ACTIVIDADES: ${{ secrets.ACTIVIDADES }}
+        run: |
+          if [ -n "$NOTION_TOKEN" ]; then node scripts/notion.mjs; else echo "Sin NOTION_TOKEN: se publican los datos de ejemplo."; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

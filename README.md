@@ -20,7 +20,14 @@ blood build avatar.main -o web/avatar.wasm --emit cdylib --target wasm32-unknown
 python3 -m http.server -d web
 ```
 
-La versión 0 usa los datos de ejemplo de `web/datos.json`; la conexión con Notion queda para después.
+## Notion
+
+Cada día, Actions lee las tareas terminadas y publica solo el porcentaje semanal por área. Necesita dos secretos en *Settings → Secrets and variables → Actions*:
+
+- `NOTION_TOKEN`: token de una integración de solo lectura con acceso a la base de tareas.
+- `ACTIVIDADES`: lista JSON como `[{"titulo":"Correr","area":"physical","meta":5,"periodo":"semana"}]`.
+
+Sin `NOTION_TOKEN` se publican los datos de ejemplo de `web/datos.json`.
 
 ## Publicación
 

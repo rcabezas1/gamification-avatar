@@ -23,9 +23,18 @@ async function iniciar() {
   // Historial de niveles: se aplica la regla semana a semana.
   let actual = Object.fromEntries(AREAS.map(([id]) => [id, NIVEL_INICIAL]));
   const historial = datos.semanas.map((semana) => {
-    actual = Object.fromEntries(AREAS.map(([id]) => [id, wasm.gav_next_level(actual[id], semana.cumplimiento[id])]));
+    const regla = semana.en_curso ? wasm.gav_live_level : wasm.gav_next_level;
+    // Un área sin registros (null) conserva su nivel.
+    actual = Object.fromEntries(AREAS.map(([id]) => {
+      const pct = semana.cumplimiento[id];
+      return [id, pct == null ? actual[id] : regla(actual[id], pct)];
+    }));
     return actual;
   });
+
+  $('origen').textContent = datos.ejemplo
+    ? 'Datos de ejemplo, aún sin conectar con Notion.'
+    : `Datos de Notion, actualizados el ${datos.actualizado}.`;
 
   let indice = historial.length - 1;
   let niveles = { ...historial[indice] };
@@ -38,9 +47,11 @@ async function iniciar() {
     $('escena').innerHTML = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, salida, largo));
     $('escena').setAttribute('aria-label', `Avatar ${espalda ? 'de espaldas' : 'de frente'}`);
     const semana = datos.semanas[indice];
-    $('resumen').textContent = `${semana.nombre}: ` + AREAS.map(([id, area]) => `${area} ${n[id]}`).join(', ');
+    $('resumen').textContent = `${semana.nombre}${semana.en_curso ? ' (en curso)' : ''}: ` + AREAS.map(([id, area]) => `${area} ${n[id]}`).join(', ');
     for (const [id] of AREAS) {
-      $(`d-${id}`).textContent = `nivel ${n[id]} de 5 · semana al ${semana.cumplimiento[id]} %`;
+      const pct = semana.cumplimiento[id];
+      const avance = pct == null ? 'sin registros' : `semana al ${pct} %`;
+      $(`d-${id}`).textContent = `nivel ${n[id]} de 5 · ${avance}`;
     }
   }
 
