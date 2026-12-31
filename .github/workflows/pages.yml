@@ -35,7 +35,6 @@ jobs:
       - name: Leer Notion
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          ACTIVIDADES: ${{ secrets.ACTIVIDADES }}
         run: |
           if [ -n "$NOTION_TOKEN" ]; then node scripts/notion.mjs; else echo "Sin NOTION_TOKEN: se publican los datos de ejemplo."; fi
       - uses: actions/upload-pages-artifact@v3

@@ -22,10 +22,9 @@ python3 -m http.server -d web
 
 ## Notion
 
-Cada día, Actions lee las tareas terminadas y publica solo el porcentaje semanal por área. Necesita dos secretos en *Settings → Secrets and variables → Actions*:
+Cada día, Actions lee las reglas activas (meta, periodo y área vía Quest → Sub-Stats → Categories) y las tareas terminadas, y publica solo el porcentaje semanal por área.
 
-- `NOTION_TOKEN`: token de una integración de solo lectura con acceso a la base de tareas.
-- `ACTIVIDADES`: lista JSON como `[{"titulo":"Correr","area":"physical","meta":5,"periodo":"semana"}]`.
+Necesita el secreto `NOTION_TOKEN` en *Settings → Secrets and variables → Actions*: una integración de solo lectura con acceso a Reglas de automatización, Quest Tasks Beta, Project Quests Beta y All Stats Beta.
 
 Sin `NOTION_TOKEN` se publican los datos de ejemplo de `web/datos.json`.
 

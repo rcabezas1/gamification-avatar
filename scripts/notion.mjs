@@ -3,60 +3,92 @@
 import { writeFileSync } from 'node:fs';
 import { calcular, AREAS } from './cumplimiento.mjs';
 
-const DATA_SOURCE = '23834cee-b462-813a-a96d-000bf2ec61dd';
+const TAREAS = '23834cee-b462-813a-a96d-000bf2ec61dd';
+const REGLAS = '44334cee-b462-81ea-8103-000bb91d3623';
 const DESDE = '2026-12-28';
-const { NOTION_TOKEN, ACTIVIDADES } = process.env;
+const { NOTION_TOKEN } = process.env;
 
 function fallar(mensaje) {
   console.error(mensaje);
   process.exit(1);
 }
 
-let actividades;
-try {
-  actividades = JSON.parse(ACTIVIDADES);
-} catch {
-  fallar('El secreto ACTIVIDADES falta o no es un JSON válido.');
-}
-if (!actividades.every((a) => a.titulo && AREAS.includes(a.area) && a.meta > 0)) {
-  fallar('Cada actividad necesita titulo, area válida y meta mayor que 0.');
-}
-
-const tareas = [];
-let cursor;
-do {
-  const r = await fetch(`https://api.notion.com/v1/data_sources/${DATA_SOURCE}/query`, {
-    method: 'POST',
+async function notion(ruta, cuerpo) {
+  const r = await fetch(`https://api.notion.com/v1/${ruta}`, {
+    method: cuerpo ? 'POST' : 'GET',
     headers: {
       Authorization: `Bearer ${NOTION_TOKEN}`,
       'Notion-Version': '2025-09-03',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      filter: {
-        and: [
-          { property: 'Status', status: { equals: 'Done' } },
-          // Desde un mes antes, para las actividades mensuales.
-          { property: 'Date', date: { on_or_after: '2026-12-01' } },
-        ],
-      },
-      page_size: 100,
-      start_cursor: cursor,
-    }),
+    body: cuerpo && JSON.stringify(cuerpo),
   });
-  if (!r.ok) fallar(`Notion respondió ${r.status}. Revisa el token y que la base esté compartida con la integración.`);
-  const pagina = await r.json();
-  for (const fila of pagina.results) {
-    const titulo = fila.properties.Tasks.title.map((t) => t.plain_text).join('');
-    const inicio = fila.properties.Date.date.start;
-    // Las fechas con hora se pasan al día de Madrid.
-    const dia = inicio.length > 10
-      ? new Date(inicio).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })
-      : inicio;
-    tareas.push({ titulo, dia });
+  if (!r.ok) fallar(`Notion respondió ${r.status}. Revisa el token y que las bases estén compartidas con la integración.`);
+  return r.json();
+}
+
+async function filas(base, filter) {
+  const todas = [];
+  let cursor;
+  do {
+    const pagina = await notion(`data_sources/${base}/query`, { filter, page_size: 100, start_cursor: cursor });
+    todas.push(...pagina.results);
+    cursor = pagina.has_more ? pagina.next_cursor : undefined;
+  } while (cursor);
+  return todas;
+}
+
+const texto = (partes = []) => partes.map((t) => t.plain_text).join('');
+const paginas = new Map();
+const pagina = async (id) => {
+  if (!paginas.has(id)) paginas.set(id, await notion(`pages/${id}`));
+  return paginas.get(id);
+};
+
+// Regla → Quest → Sub-Stats → Categories: de ahí sale el área de cada meta.
+async function areasDeRegla(regla) {
+  const areas = new Set();
+  for (const quest of regla.properties.Quest.relation) {
+    for (const stat of (await pagina(quest.id)).properties['Sub-Stats'].relation) {
+      for (const c of (await pagina(stat.id)).properties.Categories.multi_select) {
+        if (AREAS.includes(c.name.toLowerCase())) areas.add(c.name.toLowerCase());
+      }
+    }
   }
-  cursor = pagina.has_more ? pagina.next_cursor : undefined;
-} while (cursor);
+  return [...areas];
+}
+
+const actividades = [];
+let sinArea = 0;
+for (const regla of await filas(REGLAS, { property: 'Activa', checkbox: { equals: true } })) {
+  const p = regla.properties;
+  const titulo = (texto(p['Título de la tarea'].rich_text) || texto(p.Nombre.title)).replace('{fecha}', '').trim();
+  const meta = p.Meta.number;
+  const periodo = p.Periodo.select?.name.toLowerCase();
+  const areas = await areasDeRegla(regla);
+  if (!titulo || !(meta > 0) || !periodo || !areas.length) {
+    sinArea += 1;
+    continue;
+  }
+  for (const area of areas) actividades.push({ titulo, area, meta, periodo });
+}
+if (!actividades.length) fallar('No hay reglas activas con meta, periodo y área.');
+if (sinArea) console.log(`${sinArea} regla(s) omitida(s) por faltar meta, periodo o área.`);
+
+const tareas = (await filas(TAREAS, {
+  and: [
+    { property: 'Status', status: { equals: 'Done' } },
+    // Desde un mes antes, para las actividades mensuales.
+    { property: 'Date', date: { on_or_after: '2026-12-01' } },
+  ],
+})).map((fila) => {
+  const inicio = fila.properties.Date.date.start;
+  // Las fechas con hora se pasan al día de Madrid.
+  const dia = inicio.length > 10
+    ? new Date(inicio).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })
+    : inicio;
+  return { titulo: texto(fila.properties.Tasks.title), dia };
+});
 
 const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
 const semanas = calcular(tareas, actividades, DESDE, hoy);
